@@ -165,8 +165,8 @@ const overview = {
   liveEl: null,
   status: null,
 
-  /* The overview column is always on screen, left of the 3D view. render() redraws its three parts:
-     the reporting-period filter in the top bar, the cards, and the export buttons in the bottom bar. */
+  /* The overview panel is always on screen, left of the 3D view. render() redraws its three parts:
+     the reporting-period filter in the header, the body sections, and the export buttons in the footer. */
   render() {
     const c = overview.summary = complianceSummary({ period: overview.period });
     overview.renderHead(c);
@@ -194,70 +194,88 @@ const overview = {
     } }, label);
     const pdfReady = !!window.jspdf?.jsPDF;
     $("exports").replaceChildren(
-      h("div", { class: "label" }, "Export this period", status),
-      h("div", { class: "export-btns" },
-        pdfReady ? exportBtn("Report PDF", "Compliance report (PDF)", () => saveFile(`${fileStem(c)}_compliance-report.pdf`, buildPdf(c)), true)
-                 : h("span", { class: "export-status bad" }, "PDF unavailable"),
-        exportBtn("Data CSV", "Emissions data (CSV)", () => saveFile(`${fileStem(c)}_emissions.csv`, emissionsCsv(c))),
-        exportBtn("Register CSV", "Exceedance register (CSV)", () => saveFile(`${fileStem(c)}_exceedances.csv`, registerCsv(c)))));
+      pdfReady ? exportBtn("Report PDF", "Compliance report for this period (PDF)", () => saveFile(`${fileStem(c)}_compliance-report.pdf`, buildPdf(c)), true)
+               : h("span", { class: "export-status bad" }, "PDF unavailable"),
+      exportBtn("Data CSV", "Emissions data for this period (CSV)", () => saveFile(`${fileStem(c)}_emissions.csv`, emissionsCsv(c))),
+      exportBtn("Register CSV", "Exceedance register for this period (CSV)", () => saveFile(`${fileStem(c)}_exceedances.csv`, registerCsv(c))),
+      status);
   },
 
+  trend: "released",   // which trend the chart shows: "released" or "intensity"
+
+  /* The body is one column of flat sections divided by hairlines: live status, key figures, one trend
+     chart (released CO2 or intensity, toggled in its heading), a by-line breakdown with the source split,
+     and the exceedance register. */
   renderCards(c) {
     const t = c.totals;
-    const kpi = (label, value, unit, ...sub) => h("div", { class: "kpi dcard frame" }, h("div", { class: "lbl" }, label), h("div", { class: "val" }, value, unit ? h("small", {}, unit) : null), ...sub);
+    const sec = (title, ...kids) => h("section", { class: "ov-sec" }, title ? h("h3", { class: "ov-h" }, ...[].concat(title)) : null, ...kids);
+    const stat = (label, value, unit, sub, wide) => h("div", { class: "ov-stat" + (wide ? " wide" : "") },
+      h("div", { class: "lbl" }, label), h("div", { class: "val" }, value, unit ? h("small", {}, unit) : null), sub);
     const capUsed = c.annual_cap.used_pct, capEl = c.annual_cap.year_elapsed_pct;
     const linesAbove = c.by_line.filter((l) => l.intensity_status === "above target");
     const g = t.co2_gross_t || 1, calcPct = round(c.by_source_gross.calcination_t / g * 100);
+    const ventH = num(c.by_line.reduce((a, l) => a + l.vent_minutes, 0) / 60, 1);
 
-    // Released CO2 per line per bucket, with the daily equivalent of the hourly limit
-    const relChart = buildChart({ title: `Released CO2 by line, per ${c.series_granularity}`, kind: "bar", unit: "t",
-      labels: c.series.map((p) => p.label),
-      series: [{ name: "Line 1", values: c.series.map((p) => p.L1_released_t) }, { name: "Line 2", values: c.series.map((p) => p.L2_released_t) }],
-      reference_line: c.series_granularity === "day" ? { value: PERMIT_LIMIT * 24, label: "Daily equivalent of permit limit" } : null });
-    const intChart = buildChart({ title: "Released intensity vs target", kind: "line", unit: "t CO2 / t clinker",
-      labels: c.series.map((p) => p.label),
-      series: [{ name: "Line 1", values: c.series.map((p) => p.L1_intensity) }, { name: "Line 2", values: c.series.map((p) => p.L2_intensity) }],
-      reference_line: { value: INTENSITY_TARGET, label: `Target ${f3(INTENSITY_TARGET)}` } });
-    relChart.classList.add("dcard"); intChart.classList.add("dcard");
+    // Key figures
+    const figures = h("div", { class: "ov-stats" },
+      stat("CO2 released", num(t.co2_released_t), "t", h("div", { class: "sub" }, `${num(t.co2_captured_t, 1)} t captured (${t.capture_pct_of_gross}%)`)),
+      stat("Intensity", f3(t.intensity_t_co2_per_t), "t/t",
+        h("div", { class: "sub" }, h("span", { class: t.intensity_status === "above target" ? "bad" : "good" }, t.intensity_status === "above target" ? "Above" : "Within"),
+          ` target ${f3(INTENSITY_TARGET)}`, linesAbove.length ? ` (${linesAbove.map((l) => l.name.replace("Line ", "L")).join(", ")})` : "")),
+      stat("Exceedances", String(c.exceedances.count), "",
+        h("div", { class: "sub" }, c.exceedances.count ? h("span", { class: "bad" }, `${c.exceedances.total_minutes} min > ${PERMIT_LIMIT} t/h`) : "None this period")),
+      stat("Monitoring data", `${Math.min(...c.by_line.map((l) => l.data_availability_pct))}`, "% min",
+        h("div", { class: "sub" }, `${c.air.fence_line_alerts} air alert${c.air.fence_line_alerts === 1 ? "" : "s"} · vents ${ventH} h`)),
+      stat("Annual cap used", `${capUsed}`, "%", h("div", {},
+        h("div", { class: "capbar", title: `${capUsed}% used, ${capEl}% of the year elapsed` }, h("i", { style: `width:${Math.min(capUsed, 100)}%` }), h("em", { style: `left:${capEl}%` })),
+        h("div", { class: "sub" }, `${capEl}% of year gone. `, h("span", { class: c.annual_cap.status === "on track" ? "good" : "bad" }, c.annual_cap.status === "on track" ? "On track" : "Projected over cap"))), true));
 
-    overview.liveEl = h("div", { class: "live-strip dcard", "aria-live": "polite" });
-    $("overview").replaceChildren(
-      overview.liveEl,
-      h("div", { class: "kpis" },
-        kpi("CO2 released to air", num(t.co2_released_t), "t", h("div", { class: "sub" }, `${num(t.co2_gross_t)} t from kilns, ${num(t.co2_captured_t, 1)} t captured`)),
-        kpi("Released intensity", f3(t.intensity_t_co2_per_t), "t/t",
-          h("div", { class: "sub" }, `Target ${f3(INTENSITY_TARGET)}. `, h("span", { class: t.intensity_status === "above target" ? "bad" : "good" },
-            t.intensity_status === "above target" ? "Above target" : "Within target"), linesAbove.length ? ` (${linesAbove.map((l) => l.name).join(", ")} above)` : "")),
-        kpi("Permit-limit exceedances", String(c.exceedances.count), "",
-          h("div", { class: "sub" }, c.exceedances.count ? h("span", { class: "bad" }, `${c.exceedances.total_minutes} min above ${PERMIT_LIMIT} t/h`) : "None this period")),
-        kpi("Annual cap used", `${capUsed}`, "%",
-          h("div", { class: "capbar", title: `${capUsed}% used, ${capEl}% of the year elapsed` }, h("i", { style: `width:${Math.min(capUsed, 100)}%` }), h("em", { style: `left:${capEl}%` })),
-          h("div", { class: "sub" }, `${capEl}% of year gone. `, h("span", { class: c.annual_cap.status === "on track" ? "good" : "bad" }, c.annual_cap.status === "on track" ? "On track" : "Projected over cap"))),
-        kpi("CO2 captured", num(t.co2_captured_t, 1), "t", h("div", { class: "sub" }, `${t.capture_pct_of_gross}% of kiln CO2. Vents ran ${num(c.by_line.reduce((a, l) => a + l.vent_minutes, 0) / 60, 1)} h`)),
-        kpi("Monitoring data", `${Math.min(...c.by_line.map((l) => l.data_availability_pct))}`, "% min",
-          h("div", { class: "sub" }, `${c.air.fence_line_alerts} fence-line air alert${c.air.fence_line_alerts === 1 ? "" : "s"}`))),
-      relChart,
-      intChart,
-      h("section", { class: "box dcard frame" }, h("h3", {}, "CO2 by source, before capture"),
-        h("div", { class: "splitbar", role: "img", "aria-label": `Calcination ${calcPct}%, fuel combustion ${round(100 - calcPct)}%` },
-          h("span", { style: `width:${calcPct}%;background:var(--color-chart-1)` }), h("span", { style: `width:${100 - calcPct}%;background:var(--color-chart-3)` })),
-        h("div", { class: "srcrow" }, h("span", {}, h("i", { style: "background:var(--color-chart-1)" }), "Calcination (process)"), h("span", {}, `${num(c.by_source_gross.calcination_t)} t, ${calcPct}%`)),
-        h("div", { class: "srcrow" }, h("span", {}, h("i", { style: "background:var(--color-chart-3)" }), "Fuel combustion"), h("span", {}, `${num(c.by_source_gross.fuel_combustion_t)} t, ${round(100 - calcPct)}%`)),
-        h("p", { class: "note" }, "Calcination CO2 comes from turning limestone into clinker and can't be cut by burning cleaner fuel.")),
-      h("section", { class: "box dcard frame" }, h("h3", {}, "By line"),
-        h("div", { class: "table-wrap" }, h("table", { class: "data" },
-          h("thead", {}, h("tr", {}, ["Line", "Released t", "Intensity", "Captured t", "Running h"].map((x, i) => h("th", { class: i ? "num" : "" }, x)))),
-          h("tbody", {}, c.by_line.map((l) => h("tr", {},
-            h("td", {}, l.name), h("td", { class: "num" }, num(l.co2_released_t)),
-            h("td", { class: "num" + (l.intensity_status === "above target" ? " over" : "") }, f3(l.intensity_t_co2_per_t)),
-            h("td", { class: "num" }, num(l.co2_captured_t, 1)), h("td", { class: "num" }, num(l.running_hours)))))))),
-      h("section", { class: "box dcard frame" }, h("h3", {}, `Exceedance register (${c.exceedances.count})`),
-        c.exceedances.register.length ? h("div", { class: "reg" }, c.exceedances.register.slice().reverse().map((e) => h("div", { class: "reg-row" },
+    // One trend chart, toggled between released CO2 and intensity
+    const labels = c.series.map((p) => p.label);
+    const chart = overview.trend === "released"
+      ? buildChart({ title: `Released CO2 by line, per ${c.series_granularity}`, kind: "bar", unit: "t", labels,
+          series: [{ name: "Line 1", values: c.series.map((p) => p.L1_released_t) }, { name: "Line 2", values: c.series.map((p) => p.L2_released_t) }],
+          reference_line: c.series_granularity === "day" ? { value: PERMIT_LIMIT * 24, label: "Daily permit equivalent" } : null })
+      : buildChart({ title: "Released intensity vs target", kind: "line", unit: "t CO2 / t clinker", labels,
+          series: [{ name: "Line 1", values: c.series.map((p) => p.L1_intensity) }, { name: "Line 2", values: c.series.map((p) => p.L2_intensity) }],
+          reference_line: { value: INTENSITY_TARGET, label: `Target ${f3(INTENSITY_TARGET)}` } });
+    chart.className = "ov-chart";
+    const trendSeg = h("div", { class: "seg", role: "group", "aria-label": "Trend shown" },
+      [["released", "Released t"], ["intensity", "Intensity"]].map(([k, v]) => h("button", { "aria-pressed": String(overview.trend === k), onclick: () => {
+        if (overview.trend === k) return;
+        overview.trend = k; overview.renderCards(overview.summary);
+      } }, v)));
+
+    // By line, with the source split underneath
+    const byLine = h("div", { class: "table-wrap" }, h("table", { class: "data" },
+      h("thead", {}, h("tr", {}, ["Line", "Released t", "Intensity", "Captured t", "Run h"].map((x, i) => h("th", { class: i ? "num" : "" }, x)))),
+      h("tbody", {}, c.by_line.map((l) => h("tr", {},
+        h("td", {}, l.name), h("td", { class: "num" }, num(l.co2_released_t)),
+        h("td", { class: "num" + (l.intensity_status === "above target" ? " over" : "") }, f3(l.intensity_t_co2_per_t)),
+        h("td", { class: "num" }, num(l.co2_captured_t, 1)), h("td", { class: "num" }, num(l.running_hours)))))));
+    const source = h("div", { class: "ov-src", title: "Calcination CO2 comes from turning limestone into clinker and can't be cut by burning cleaner fuel." },
+      h("div", { class: "splitbar", role: "img", "aria-label": `Calcination ${calcPct}%, fuel combustion ${round(100 - calcPct)}%` },
+        h("span", { style: `width:${calcPct}%;background:var(--color-chart-1)` }), h("span", { style: `width:${100 - calcPct}%;background:var(--color-chart-3)` })),
+      h("div", {}, h("span", {}, h("i", { style: "background:var(--color-chart-1)" }), `Calcination ${calcPct}%`),
+        h("span", {}, h("i", { style: "background:var(--color-chart-3)" }), `Fuel ${round(100 - calcPct)}%`)));
+
+    // Exceedance register
+    const register = c.exceedances.register.length
+      ? h("div", { class: "reg" }, c.exceedances.register.slice().reverse().map((e) => h("div", { class: "reg-row" },
           h("div", { class: "reg-top" }, h("b", {}, lineById(e.line).name), h("time", {}, e.start), h("span", {}, `${e.duration_min} min`), h("span", { class: "over" }, `${e.peak_released_t_per_h} t/h`)),
           h("div", { class: "reg-meta" }, h("span", {}, e.cause), `. ${e.action}`))))
-          : h("p", { class: "note" }, "No exceedances in this period.")),
-      h("p", { class: "method dcard" }, `Released CO2 is kiln CO2 measured at each stack minus CO2 captured by the vents. Calcination is calculated at ${CALCINATION} t CO2 per tonne of clinker. An exceedance is released CO2 above ${PERMIT_LIMIT} t/h for more than 10 seconds. All figures are synthetic.`));
+      : h("p", { class: "ov-note" }, "No exceedances in this period.");
+
+    overview.liveEl = h("div", { class: "ov-sec ov-live", "aria-live": "polite" });
+    $("overview").replaceChildren(
+      overview.liveEl,
+      sec(null, figures),
+      sec(["Trend", trendSeg], chart),
+      sec("By line · CO2 by source", byLine, source),
+      sec(`Exceedances (${c.exceedances.count})`, register),
+      sec(null, h("p", { class: "ov-note" }, `Released CO2 is kiln CO2 measured at each stack minus CO2 captured by the vents. Calcination is calculated at ${CALCINATION} t CO2 per tonne of clinker. An exceedance is released CO2 above ${PERMIT_LIMIT} t/h for more than 10 seconds. All figures are synthetic.`)));
     overview.renderLive();
+    if (typeof layout !== "undefined") layout.updateFades();
   },
 
   // Runs every second: live state per line, and the alarm dot on the collapsed rail
@@ -269,10 +287,10 @@ const overview = {
     const sig = LINES.map((L) => { const st = live.lines[L.id]; return `${st.status}:${round(st.released)}:${st.alarm}`; }).join("|");
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
-    el.className = "live-strip dcard" + (bad.length ? " alarm" : "");
+    el.className = "ov-sec ov-live" + (bad.length ? " alarm" : "");
     el.replaceChildren(
-      h("b", {}, bad.length ? "Live: permit limit exceeded" : "Live: within permit limits"),
-      ...LINES.map((L) => { const st = live.lines[L.id]; return h("span", {}, `${L.name} ${st.status === "running" ? `${round(st.released)} t/h` : st.status}`); }),
-      ...(bad.length ? [h("button", { class: "btn danger", onclick: () => { if (ui.selected !== bad[0].id) ui.select(bad[0].id); } }, `Select ${bad[0].name} in 3D`)] : []));
+      h("b", {}, bad.length ? "Permit limit exceeded" : "Within permit limits"),
+      ...LINES.map((L) => { const st = live.lines[L.id]; return h("span", {}, `${L.name} `, h("em", {}, st.status === "running" ? `${round(st.released)} t/h` : st.status)); }),
+      ...(bad.length ? [h("button", { class: "btn danger", onclick: () => { if (ui.selected !== bad[0].id) ui.select(bad[0].id); } }, `Select ${bad[0].name}`)] : []));
   },
 };

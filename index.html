@@ -40,11 +40,11 @@
   </div>
 </main>
 
-<!-- Overview column, left. The column itself is invisible: its top bar, cards and bottom bar each
-     float on their own over the 3D view, and the cards scroll between the two bars. -->
-<aside class="dash" id="dash" aria-label="Regulatory overview" data-collapsed="false">
+<!-- Overview, left: one floating panel. Header (title, period, collapse), a scrolling body of flat
+     sections divided by hairlines, and an export footer. Collapses to a rail like the side panel. -->
+<aside class="dash float frame" id="dash" aria-label="Regulatory overview" data-collapsed="false">
   <div class="dash-body" id="dashBody">
-    <div class="dash-top float frame">
+    <div class="dash-top">
       <div class="dash-head">
         <div class="dash-title">
           <h2>Regulatory overview</h2>
@@ -59,10 +59,10 @@
     <div class="dash-scroll" id="dashScroll" tabindex="0" aria-label="Overview figures">
       <div class="dash-cards" id="overview"></div>
     </div>
-    <div class="dash-bottom float frame" id="exports" aria-label="Export this period"></div>
+    <div class="dash-bottom" id="exports" aria-label="Export this period"></div>
   </div>
   <!-- Shown only when collapsed -->
-  <div class="dash-rail float frame">
+  <div class="dash-rail">
     <button class="icon-btn" id="dashExpand" tabindex="-1" title="Expand overview">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg><span class="sr-only">Expand overview</span>
     </button>

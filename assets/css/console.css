@@ -42,8 +42,8 @@ body[data-dash="collapsed"] { --dash-now: var(--layout-dash-rail); }
 .bar.float { position: fixed; z-index: 20; top: var(--gap); left: var(--gap); right: var(--gap); height: var(--layout-bar-height); flex-wrap: nowrap; padding-block: 0; }
 .bar.float h1 { white-space: nowrap; }
 
-/* ── Overview column, left (invisible container) ─────────────────────────────────────────────── */
-.dash { position: fixed; z-index: 15; top: var(--top); left: var(--gap); bottom: var(--gap); }
+/* ── Floating overview panel, left ─────────────────────────────────────────────── */
+.dash.float { position: fixed; z-index: 15; top: var(--top); left: var(--gap); bottom: var(--gap); }
 
 /* ── Floating side panel, right (copilot and event log) ─────────────────────────────────────────────── */
 .panel.float { position: fixed; z-index: 20; top: var(--top); right: var(--gap); bottom: var(--gap); }
@@ -51,7 +51,14 @@ body[data-dash="collapsed"] { --dash-now: var(--layout-dash-rail); }
 /* ── Floating line-card dock, between the two columns ─────────────────────────────────────────────── */
 .console { display: contents; }
 /* Spans the full open width between the overview column and the side panel, one half per line */
-.lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; padding: 0.7rem; }
+.lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0; }
+/* Line cards sit flat in the dock, split by a single hairline; no box of their own */
+.lines .lcard { border: 0; background: transparent; box-shadow: none; padding: 0.7rem 0.85rem 0.75rem; transition: background-color var(--motion-panel) var(--motion-ease); }
+.lines .lcard + .lcard { border-left: var(--shape-border-width) solid var(--color-border-strong); }
+.lines .lcard.hover { background: rgb(255 255 255 / 0.03); }
+.lines .lcard.selected { box-shadow: inset 0 2px 0 var(--color-accent); }
+.lines .lcard.selected h3 { color: var(--color-accent); }
+.lines .lcard[data-alarm="true"] { background: var(--color-status-alarm-subtle); box-shadow: inset 0 2px 0 var(--color-status-alarm); }
 .lines.float { position: fixed; z-index: 10; left: var(--left); right: var(--right); bottom: var(--gap);
   transition: left var(--motion-panel) var(--motion-ease), right var(--motion-panel) var(--motion-ease); }
 
@@ -74,13 +81,15 @@ body[data-dash="collapsed"] { --dash-now: var(--layout-dash-rail); }
   .console, .stage { display: contents; }
   .lines.float, .panel.float { position: static; width: auto; max-width: none; margin: 0; }
   .lines.float { order: 2; grid-template-columns: 1fr; }
-  /* Overview column: flows in the page, cards no longer scroll on their own */
-  .dash { position: static; order: 3; width: auto; }
+  .lines .lcard + .lcard { border-left: 0; border-top: var(--shape-border-width) solid var(--color-border-strong); }
+  /* Overview panel: flows in the page, its body no longer scrolls on its own */
+  .dash.float { position: static; order: 3; width: auto; }
   .dash[data-collapsed="true"] { --dash-w: auto; }
   .dash-body { width: auto; }
-  .dash-scroll { overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
+  .dash-scroll { overflow: visible; }
   .dash[data-collapsed="true"] .dash-body { opacity: 1; visibility: visible; pointer-events: auto; position: static; }
-  .dash[data-collapsed="true"] .dash-scroll, .dash[data-collapsed="true"] .dash-bottom, .dash[data-collapsed="true"] .seg { display: none; }
+  .dash[data-collapsed="true"] .dash-scroll, .dash[data-collapsed="true"] .dash-bottom, .dash[data-collapsed="true"] .dash-top > .seg { display: none; }
+  .dash[data-collapsed="true"] .dash-top { border-bottom: 0; }
   .dash[data-collapsed="true"] .dash-rail { display: none; }
   .dash-head .icon-btn svg { transform: rotate(-90deg); transition: transform var(--motion-panel) var(--motion-ease); }
   .dash[data-collapsed="true"] .dash-head .icon-btn svg { transform: rotate(90deg); }
