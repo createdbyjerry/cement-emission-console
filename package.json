@@ -1,17 +1,18 @@
 {
-  "name": "halden-ridge-emissions-console",
+  "name": "cement-emission-console",
   "version": "1.0.0",
   "private": true,
-  "description": "Prototype emissions console for a cement plant, with a token-driven design system. Static site for GitHub Pages.",
+  "description": "Prototype cement plant console: live CO2 emissions, capture vents and an AI copilot, with a token-driven design system.",
   "type": "module",
+  "license": "MIT",
+  "author": "Jerry Borunda (https://www.createdbyjerry.com)",
+  "repository": "github:createdbyjerry/cement-emission-console",
+  "homepage": "https://createdbyjerry.github.io/cement-emission-console/",
+  "engines": { "node": ">=22" },
   "scripts": {
-    "tokens": "node scripts/build-tokens.mjs",
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
-    "tokens:watch": "node scripts/build-tokens.mjs --watch",
-    "serve": "npx --yes http-server . -p 8080 -c-1",
-    "start": "npm run tokens && npm run serve"
-  },
-  "engines": {
-    "node": ">=18"
+    "tokens:watch": "node scripts/build-tokens.mjs --watch"
   }
 }

@@ -1,24 +1,34 @@
 /* scene.js
    The 3D plant (Three.js), drawn as a flat technical drawing: orthographic camera, unlit fills, token-coloured outlines. */
 
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { $, clamp, fmtTime, h, round, tokenNumber, tokenRgb, tokenSeconds } from "./lib.js";
+import { LINES, SENSORS, STACK_H, STACK_POS, lineById } from "./plant.js";
+import { live } from "./simulation.js";
+import { ui } from "./ui.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    7. 3D PLANT (Three.js). x = east, z = south, y = up. 1 unit = 1 m (roughly).
    ═════════════════════════════════════════════════════════════════════════ */
-const scene = (() => {
+export const scene = (() => {
   /* Flat "technical drawing" rendering: orthographic camera (no perspective),
      unlit dark fills, yellow outlines. Reads like a 2D schematic from any angle. */
   const container = $("viewport");
   // Every colour and opacity comes from the design tokens (tokens/tokens.json)
+  // Flat drawing: colours pass through unchanged so the 3D outlines match the CSS tokens exactly.
+  THREE.ColorManagement.enabled = false;
   const color3 = (name, fallback) => { const [r, g, b] = tokenRgb(name, fallback); return new THREE.Color(r / 255, g / 255, b / 255); };
-  const ACCENT = color3("--color-scene-outline", [247, 201, 72]);
-  const HOVER = color3("--color-scene-outline-hover", [255, 255, 255]);
+  const ACCENT = color3("--scene-outline", [247, 201, 72]);
+  const HOVER = color3("--scene-outline-hover", [255, 255, 255]);
   const BG = color3("--color-surface-bg", [10, 14, 17]);
-  const FILL = color3("--color-scene-fill", [14, 20, 24]), FILL_HI = color3("--color-scene-fill-selected", [58, 48, 12]);
-  const GROUND = color3("--color-scene-ground", [12, 17, 20]);
+  const FILL = color3("--scene-fill", [14, 20, 24]), FILL_HI = color3("--scene-fill-selected", [58, 48, 12]);
+  const GROUND = color3("--scene-ground", [12, 17, 20]);
   const DIM = tokenNumber("--scene-dim-outline-opacity", 0.4);
-  const SCAN_PERIOD = tokenSeconds("--motion-scanner-period", 10);
+  const SCAN_PERIOD = tokenSeconds("--scene-scanner-period", 10);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(BG);
   container.prepend(renderer.domElement);
@@ -27,7 +37,7 @@ const scene = (() => {
   const VIEW = tokenNumber("--scene-view-height", 200); // world units visible vertically at zoom 1
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -3000, 3000);
   camera.position.set(-230, 220, 300);
-  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(8, 10, 0);
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI / 2.05;
@@ -228,11 +238,12 @@ const scene = (() => {
   new ResizeObserver(resize).observe(container); resize();
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
   let sweep = 0, lastSweep = Date.now();
   const v3 = new THREE.Vector3();
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.1);
+    timer.update();
+    const dt = Math.min(timer.getDelta(), 0.1);
     let moved = false;
     for (const k in inset) {
       const d = inset[k] - frame[k];

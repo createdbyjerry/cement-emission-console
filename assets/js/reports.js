@@ -1,10 +1,14 @@
 /* reports.js
    Queries over the plant data: production reports, event log, live status and the regulatory compliance summary. */
 
+import { floorDay, floorHour, fmtDay, fmtDur, fmtStamp, fmtTime, round } from "./lib.js";
+import { AMBIENT_PPM, ANNUAL_CAP, CALCINATION, DAY, HOUR, INTENSITY_TARGET, LINES, PERMIT_ID, PERMIT_LIMIT, SENSORS, SENSOR_ALERT, VENT_TRIGGER, archive, events, exceedances, hourly, lastNightRange } from "./plant.js";
+import { live } from "./simulation.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    4. QUERIES (what the copilot's tools return)
    ═════════════════════════════════════════════════════════════════════════ */
-const PERIODS = ["last_night", "today", "yesterday", "last_24_hours", "last_7_days", "last_30_days", "year_to_date", "last_hour"];
+export const PERIODS = ["last_night", "today", "yesterday", "last_24_hours", "last_7_days", "last_30_days", "year_to_date", "last_hour"];
 const yearStartOf = (t) => new Date(new Date(t).getFullYear(), 0, 1).getTime();
 function resolvePeriod(input = {}) {
   const now = Date.now();
@@ -27,10 +31,10 @@ function resolvePeriod(input = {}) {
 
 function records() {
   const cur = { ...live.hour, end: Date.now() };
-  return [...archive, ...history.map((r) => ({ ...r, end: r.t + HOUR })), cur];
+  return [...archive, ...hourly.map((r) => ({ ...r, end: r.t + HOUR })), cur];
 }
 
-function productionReport(input) {
+export function productionReport(input) {
   const { label, a, b } = resolvePeriod(input);
   const lines = {};
   for (const L of LINES) lines[L.id] = { clinker_t: 0, co2_gross_t: 0, co2_captured_t: 0, vent_minutes: 0, running_hours: 0 };
@@ -79,7 +83,7 @@ function productionReport(input) {
 }
 
 /** Everything a regulator asks for, for one reporting period. Shared by the dashboard, exports and copilot. */
-function complianceSummary(input) {
+export function complianceSummary(input) {
   const r = productionReport(input);
   const ytd = productionReport({ period: "year_to_date" });
   const now = Date.now(), y0 = yearStartOf(now), y1 = new Date(new Date(now).getFullYear() + 1, 0, 1).getTime();
@@ -116,7 +120,7 @@ function complianceSummary(input) {
   };
 }
 
-function eventLog(input) {
+export function eventLog(input) {
   const { label, a, b } = resolvePeriod(input);
   const kinds = Array.isArray(input?.kinds) && input.kinds.length ? input.kinds.map(String) : null;
   const list = events.filter((e) => e.t >= a && e.t <= b && (!kinds || kinds.includes(e.k)) && (!input?.line || e.line === input.line));
@@ -124,7 +128,7 @@ function eventLog(input) {
     events: list.slice(-40).map((e) => ({ time: fmtStamp(e.t), kind: e.k, line: e.line || null, text: e.text })) };
 }
 
-function liveStatus() {
+export function liveStatus() {
   const hottest = SENSORS.reduce((m, s) => (s.ppm > m.ppm ? s : m));
   return {
     time: fmtStamp(Date.now()),

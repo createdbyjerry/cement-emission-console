@@ -1,10 +1,14 @@
 /* simulation.js
    Live simulation, one tick per second: production, kiln upsets, automated capture vents, permit alarms, fence-line sensors. */
 
+import { clamp, floorHour, fmtDur, round } from "./lib.js";
+import { AMBIENT_PPM, CAPTURE_FRAC, CAPTURE_MAX, HOUR, INTENSITY, LINES, PERMIT_LIMIT, SENSORS, SENSOR_ALERT, STACK_POS, T0, VENT_TRIGGER, events, exceedances, hourly, lineById } from "./plant.js";
+import { ui } from "./ui.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    3. LIVE SIMULATION (1 tick per second)
    ═════════════════════════════════════════════════════════════════════════ */
-const live = {
+export const live = {
   wind: { dir: 0.15, speed: 5.5 },   // radians (0 = blowing toward east), m/s
   lines: Object.fromEntries(LINES.map((L) => [L.id, {
     status: "running", prod: L.base, gross: L.base * INTENSITY * L.intensityF, released: L.base * INTENSITY * L.intensityF, captureRate: 0,
@@ -21,15 +25,15 @@ const live = {
   for (const L of LINES) live.hour[L.id] = { clinker: L.base * f, gross: L.base * f * INTENSITY * L.intensityF, captured: 0, ventMin: 0, runFrac: 1 };
 })();
 
-const actor = { you: "you (operator)" };
+export const actor = { you: "you (operator)" };
 const newEvents = [];
-function liveEvent(k, text, line) {
+export function liveEvent(k, text, line) {
   const e = { t: Date.now(), k, text, line, live: true };
   events.push(e); newEvents.push(e);
   ui.onEvent(e);
 }
 
-function startUpset(lineId, factor, seconds) {
+export function startUpset(lineId, factor, seconds) {
   const s = live.lines[lineId];
   if (s.status !== "running") return false;
   s.upset = { factor, until: Date.now() + seconds * 1000 };
@@ -37,13 +41,13 @@ function startUpset(lineId, factor, seconds) {
   return true;
 }
 
-function shutdown(lineId, by) {
+export function shutdown(lineId, by) {
   const s = live.lines[lineId];
   if (s.status === "stopped" || s.status === "stopping") return;
   s.status = "stopping";
   liveEvent("shutdown", `${lineById(lineId).name} shutdown started by ${by}. Production ramping down.`, lineId);
 }
-function restart(lineId, by) {
+export function restart(lineId, by) {
   const s = live.lines[lineId];
   if (s.status !== "stopped") return;
   s.status = "starting";
@@ -66,7 +70,7 @@ function groundPpm(x, z) {
   return AMBIENT_PPM + add;
 }
 
-function tick(dt) {
+export function tick(dt) {
   const now = Date.now();
   // wind wanders slowly
   live.wind.dir += (Math.random() - 0.5) * 0.02;
@@ -81,9 +85,9 @@ function tick(dt) {
     live.nextUpset = now + (150 + Math.random() * 110) * 1000;
   }
 
-  // hour rollover → write the finished hour into history
+  // hour rollover → write the finished hour into the hourly records
   if (floorHour(now) !== live.hour.t) {
-    history.push(live.hour);
+    hourly.push(live.hour);
     live.hour = { t: floorHour(now) };
     for (const L of LINES) live.hour[L.id] = { clinker: 0, gross: 0, captured: 0, ventMin: 0, runFrac: 1 };
   }

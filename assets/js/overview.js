@@ -1,10 +1,30 @@
 /* overview.js
    The regulatory overview dashboard and its exports (PDF report, emissions CSV, exceedance register CSV). */
 
+import { $, buildChart, f3, fmtAbs, fmtDate, h, num, round, tokenRgb } from "./lib.js";
+import { CALCINATION, INTENSITY_TARGET, LINES, PERMIT_ID, PERMIT_LIMIT, lineById } from "./plant.js";
+import { live } from "./simulation.js";
+import { complianceSummary } from "./reports.js";
+import { ui } from "./ui.js";
+import { layout } from "./layout.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    8. REGULATORY OVERVIEW + EXPORTS
    ═════════════════════════════════════════════════════════════════════════ */
 const PERIOD_NAMES = { last_7_days: "Last 7 days", last_30_days: "Last 30 days", year_to_date: "Year to date" };
+
+/* jsPDF loads on the first PDF export, not with the page. Pinned version, from jsDelivr. */
+const JSPDF_URL = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+let jsPdfReady = null;
+function loadJsPdf() {
+  jsPdfReady ??= new Promise((resolve, reject) => {
+    const tag = h("script", { src: JSPDF_URL, crossorigin: "anonymous" });
+    tag.addEventListener("load", () => (window.jspdf?.jsPDF ? resolve(window.jspdf.jsPDF) : reject(new Error("jsPDF didn't initialise"))));
+    tag.addEventListener("error", () => { jsPdfReady = null; reject(new Error("couldn't load the PDF library")); });
+    document.head.append(tag);
+  });
+  return jsPdfReady;
+}
 
 // File saving: the Claude viewer's downloads capability, or a normal browser download elsewhere
 const downloadsReady = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
@@ -41,8 +61,8 @@ function registerCsv(c) {
   return toCsv(rows);
 }
 
-function buildPdf(c) {
-  const { jsPDF } = window.jspdf;
+async function buildPdf(c) {
+  const jsPDF = await loadJsPdf();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 16, BOTTOM = 280;
   let y = 0;
@@ -159,7 +179,7 @@ function buildPdf(c) {
   return doc.output("blob");
 }
 
-const overview = {
+export const overview = {
   period: "last_30_days",
   summary: null,
   liveEl: null,
@@ -192,10 +212,8 @@ const overview = {
       try { const r = await make(); status.textContent = r.msg; status.classList.toggle("bad", !r.ok); }
       catch (e) { status.textContent = `Export failed: ${e.message}`; status.classList.add("bad"); }
     } }, label);
-    const pdfReady = !!window.jspdf?.jsPDF;
     $("exports").replaceChildren(
-      pdfReady ? exportBtn("Report PDF", "Compliance report for this period (PDF)", () => saveFile(`${fileStem(c)}_compliance-report.pdf`, buildPdf(c)), true)
-               : h("span", { class: "export-status bad" }, "PDF unavailable"),
+      exportBtn("Report PDF", "Compliance report for this period (PDF)", async () => saveFile(`${fileStem(c)}_compliance-report.pdf`, await buildPdf(c)), true),
       exportBtn("Data CSV", "Emissions data for this period (CSV)", () => saveFile(`${fileStem(c)}_emissions.csv`, emissionsCsv(c))),
       exportBtn("Register CSV", "Exceedance register for this period (CSV)", () => saveFile(`${fileStem(c)}_exceedances.csv`, registerCsv(c))),
       status);
