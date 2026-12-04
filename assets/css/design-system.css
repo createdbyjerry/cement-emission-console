@@ -1,0 +1,100 @@
+/* design-system.css
+   Layout for the design system page. Not used by the prototype.
+   Colours, type and spacing come from tokens.css (generated from tokens/tokens.json); only the page's own column widths are set here. */
+
+body.docs { height: auto; min-height: 100%; display: block; }
+.docs .bar { position: sticky; top: 0; z-index: 10; }
+.docs code, .docs pre { font-family: var(--font-code); font-size: var(--fs-xs); }
+.docs a { color: var(--color-accent); }
+
+/* ── Design system layout ── */
+.ds { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2.5rem; max-width: var(--size-page); margin: 0 auto; padding: var(--space-150) var(--space-150) 4rem; }
+.ds-nav { position: sticky; top: 4.2rem; align-self: start; display: grid; gap: var(--space-15); font-size: var(--fs-sm); max-height: calc(100vh - 5rem); overflow-y: auto; }
+.ds-nav h2 { font-family: var(--font-display); font-size: var(--fs-xs); font-weight: var(--font-weight-semibold); color: var(--color-accent); letter-spacing: var(--ls-wide); margin: var(--space-100) 0 var(--space-30); }
+.ds-nav h2:first-child { margin-top: 0; }
+.ds-nav a { color: var(--color-text-muted); text-decoration: none; padding: var(--space-15) 0 var(--space-15) var(--space-60); border-left: var(--size-border) solid var(--color-border-strong); }
+.ds-nav a:hover { color: var(--color-text); border-color: var(--color-accent); }
+
+.ds-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+.ds-intro h1 { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: var(--font-weight-bold); letter-spacing: var(--ls-tight); margin: 0 0 var(--space-40); }
+.ds-intro p { color: var(--color-text-muted); max-width: 65ch; margin: var(--space-30) 0; }
+.ds-section { scroll-margin-top: 4.5rem; display: grid; gap: var(--space-100); }
+.ds-section > h2 { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--font-weight-bold); margin: 0; padding-bottom: var(--space-40); border-bottom: var(--size-border) solid var(--color-border-strong); }
+.ds-section > p { color: var(--color-text-muted); margin: 0; max-width: 70ch; }
+.ds-sub { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: var(--font-weight-semibold); margin: var(--space-60) 0 0; }
+
+.ds-example { background: var(--color-surface-base); border: var(--size-border) solid var(--color-border); padding: var(--space-125); display: flex; flex-wrap: wrap; gap: var(--space-75); align-items: flex-start; }
+.ds-example.col { flex-direction: column; align-items: stretch; }
+.ds-example.dark { background: var(--color-surface-bg); }
+.ds-example > .fill { flex: 1 1 22rem; min-width: 0; }
+.ds-usage { font-size: var(--fs-sm); color: var(--color-text-muted); margin: 0; max-width: 75ch; }
+.ds-usage code { color: var(--color-text); background: var(--color-surface-raised); padding: var(--space-5) var(--space-30); }
+.ds-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--space-75); width: 100%; }
+
+/* ── Swatches ── */
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 100%), 1fr)); gap: var(--space-75); }
+.swatch { background: var(--color-surface-base); border: var(--size-border) solid var(--color-border); display: flex; flex-direction: column; }
+.swatch .chip { height: 3.6rem; border-bottom: var(--size-border) solid var(--color-border); background-image: linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%), linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%); background-size: var(--size-checker) var(--size-checker); background-position: 0 0, calc(var(--size-checker) / 2) calc(var(--size-checker) / 2); position: relative; }
+.swatch .chip i { position: absolute; inset: 0; }
+.swatch .meta { padding: var(--space-50) var(--space-60) var(--space-60); display: grid; gap: var(--space-15); }
+.swatch code { color: var(--color-text); word-break: break-all; }
+.swatch .val { font-size: var(--fs-xs); color: var(--color-text-muted); }
+.swatch .desc { font-size: var(--fs-xs); color: var(--color-text-muted); }
+.swatch .alias { font-size: var(--fs-2xs); color: var(--color-accent); }
+
+/* ── Token tables and type specimens ── */
+.ds-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.ds-table th { text-align: left; color: var(--color-text-muted); font-weight: var(--font-weight-semibold); border-bottom: var(--size-border) solid var(--color-border-strong); padding: var(--space-35) var(--space-50); }
+.ds-table td { border-bottom: var(--size-border) solid var(--color-border); padding: var(--space-45) var(--space-50); vertical-align: middle; }
+.ds-table td:first-child { white-space: nowrap; }
+.specimen { font-family: var(--font-display); color: var(--color-text); line-height: var(--lh-tight); }
+.specimen.body { font-family: var(--font-body); }
+.family-card { padding: var(--space-100) var(--space-110); background: var(--color-surface-raised); }
+.family-card .big { font-size: var(--fs-3xl); line-height: var(--lh-display); margin: var(--space-30) 0; }
+.family-card .alpha { color: var(--color-text-muted); font-size: var(--fs-md); word-break: break-all; }
+.shape-demo { width: 8rem; height: 4.5rem; display: grid; place-items: center; font-size: var(--fs-xs); color: var(--color-text-muted); background: var(--color-surface-raised); }
+.ramp-demo { height: var(--space-140); width: 100%; max-width: 32rem; background: linear-gradient(90deg, var(--color-emission-low), var(--color-emission-mid), var(--color-emission-high)); }
+.ds-note { padding: var(--space-75) var(--space-100); border-left: var(--size-rule) solid var(--color-accent); background: var(--color-accent-subtle); font-size: var(--fs-sm); }
+.ds-note.bad { border-color: var(--color-status-alarm); background: var(--color-status-alarm-subtle); }
+.ds-composer { width: 100%; border: var(--size-border) solid var(--color-border); }
+
+/* ── Elevation and floating demos ── */
+.ds-floatstage { position: relative; overflow: hidden; padding: var(--space-200) var(--space-175); }
+.ds-floatgrid { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--color-accent-subtle) 1px, transparent 1px) 0 0 / var(--size-ds-grid) var(--size-ds-grid), linear-gradient(90deg, var(--color-accent-subtle) 1px, transparent 1px) 0 0 / var(--size-ds-grid) var(--size-ds-grid); }
+.ds-floatstage > :not(.ds-floatgrid) { position: relative; }
+.ds-floatstage .bar.float { position: relative; }
+.ds-panels { gap: var(--space-150); align-items: stretch; }
+.ds-panels .panel { flex: none; }
+.ds-elevation { gap: var(--space-150); padding: var(--space-200) var(--space-175); }
+.elev-demo { width: 13rem; padding: var(--space-90) var(--space-100); display: grid; gap: var(--space-30); background: var(--color-surface-raised); }
+.elev-demo code { color: var(--color-text); }
+.elev-demo span { font-size: var(--fs-xs); color: var(--color-text-muted); }
+.elev-demo.float { background: var(--color-surface-float); }
+.elev-demo.raised { box-shadow: var(--shadow-raised); }
+.elev-demo.dcard { background: var(--color-surface-card); }
+.ds-dashes { gap: var(--space-150); align-items: stretch; }
+.ds-dashes .dash { flex: none; height: 30rem; --size-dash: 21rem; }
+.docs kbd { font-family: var(--font-code); font-size: var(--fs-xs); padding: 0 var(--space-30); border: var(--size-border) solid var(--color-border-strong); color: var(--color-text); }
+
+@media (max-width: 860px) {
+  .ds { grid-template-columns: minmax(0, 1fr); gap: var(--space-150); padding-inline: var(--space-100); }
+  .ds-nav { position: static; max-height: none; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+  .ds-nav h2 { grid-column: 1 / -1; }
+  .ds-example { overflow-x: auto; }
+  .ds-table { display: block; overflow-x: auto; }
+}
+
+/* ── Demo helpers (keep inline styles out of the page) ── */
+.ds-rule-chip { border-left: var(--size-rule) solid var(--color-accent); background: var(--color-surface-overlay-subtle); padding: var(--space-15) var(--space-50); font-size: var(--fs-sm); }
+.ds-dock-demo { max-width: 22rem; background: var(--color-surface-float); }
+.ds-bar-demo { height: var(--size-bar); flex-wrap: nowrap; }
+.ds-panels .panel { height: 17rem; }
+.ds-panel-narrow { --size-panel: 19rem; }
+.ds-pills .pill.vent { margin-left: 0; }
+.ds-example.flush { padding: 0; }
+.ds-narrow { max-width: 24rem; }
+.ds-narrow .seg { width: 100%; }
+.ds-c1 { background: var(--color-chart-1); }
+.ds-c3 { background: var(--color-chart-3); }
+.space-demo { display: block; height: var(--space-50); background: var(--color-accent); }

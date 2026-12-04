@@ -1,10 +1,19 @@
 /* ui.js
    Emissions console UI: floating stats, line cards, event log, tabs, chat rendering and recommendation cards. */
 
+import { $, buildChart, floorDay, fmtDay, fmtTime, h, round, s } from "./lib.js";
+import { DAY, LINES, PERMIT_LIMIT, events, lineById } from "./plant.js";
+import { actor, live, liveEvent, restart, shutdown, startUpset } from "./simulation.js";
+import { productionReport } from "./reports.js";
+import { copilot } from "./copilot.js";
+import { scene } from "./scene.js";
+import { overview } from "./overview.js";
+import { layout } from "./layout.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    5. UI
    ═════════════════════════════════════════════════════════════════════════ */
-const ui = {
+export const ui = {
   selected: null,
   confirming: null,       // line id awaiting shutdown confirmation
   tab: "chat",
@@ -150,14 +159,14 @@ $("simUpset").onclick = () => {
 
 /* ── chat rendering ── */
 function chatAdd(el) { $("chat").append(el); el.scrollIntoView({ block: "nearest" }); return el; }
-const chatUser = (t) => chatAdd(h("div", { class: "msg-user" }, t));
-function chatAgent(t) { const b = h("span", {}, t); chatAdd(h("div", { class: "msg-agent" }, h("span", { class: "who" }, copilot.live ? "Claude" : "Demo script"), b)); return b; }
-const chatTool = (t) => chatAdd(h("div", { class: "msg-tool" }, t));
-const chatSys = (t) => chatAdd(h("div", { class: "msg-sys" }, t));
-const chatErr = (t) => chatAdd(h("div", { class: "msg-err" }, t));
+export const chatUser = (t) => chatAdd(h("div", { class: "msg-user" }, t));
+export function chatAgent(t) { const b = h("span", {}, t); chatAdd(h("div", { class: "msg-agent" }, h("span", { class: "who" }, copilot.live ? "Claude" : "Demo script"), b)); return b; }
+export const chatTool = (t) => chatAdd(h("div", { class: "msg-tool" }, t));
+export const chatSys = (t) => chatAdd(h("div", { class: "msg-sys" }, t));
+export const chatErr = (t) => chatAdd(h("div", { class: "msg-err" }, t));
 
-const renderChart = (spec) => chatAdd(buildChart(spec));
-function renderProposal(lineId, reason) {
+export const renderChart = (spec) => chatAdd(buildChart(spec));
+export function renderProposal(lineId, reason) {
   const L = lineById(lineId);
   const card = h("div", { class: "proposal frame", role: "group", "aria-label": `Recommendation to shut down ${L.name}` },
     h("h4", {}, `Recommendation: shut down ${L.name}`), h("p", {}, reason));

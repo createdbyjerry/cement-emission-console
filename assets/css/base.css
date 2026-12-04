@@ -3,10 +3,11 @@
    Every value comes from tokens.css (generated from tokens/tokens.json). */
 
 :root {
+  color-scheme: dark;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  font-family: var(--font-family-body);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   background: var(--color-surface-bg);
@@ -15,8 +16,8 @@
 
 *, *::before, *::after { box-sizing: inherit; }
 html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
-body { height: 100%; margin: 0; display: flex; flex-direction: column; font-size: var(--font-size-root); line-height: 1.45; background: var(--color-surface-bg); }
+body { height: 100%; margin: 0; display: flex; flex-direction: column; font-size: var(--fs-root); line-height: var(--lh-body); background: var(--color-surface-bg); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+:focus-visible { outline: var(--size-rule) solid var(--color-accent); outline-offset: var(--size-rule); }
 ::selection { background: var(--color-accent); color: var(--color-text-on-accent); }

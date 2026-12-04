@@ -3,29 +3,29 @@
    numbers and dates, DOM builders, the SVG chart, and design-token access. */
 
 /* ── numbers and dates ── */
-const round = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-function mulberry(seed) {
+export const round = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export function mulberry(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
-const floorHour = (t) => { const d = new Date(t); d.setMinutes(0, 0, 0); return d.getTime(); };
-const floorDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const fmtTime = (t, sec) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: sec ? "2-digit" : undefined, hour12: false });
-const fmtDay = (t) => new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-const fmtStamp = (t) => (floorDay(t) === floorDay(Date.now()) ? "Today " : fmtDay(t) + " ") + fmtTime(t);
-const fmtDur = (ms) => { if (ms < 60000) return `${Math.max(1, Math.round(ms / 1000))} s`; const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+export const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+export const floorHour = (t) => { const d = new Date(t); d.setMinutes(0, 0, 0); return d.getTime(); };
+export const floorDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+export const fmtTime = (t, sec) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: sec ? "2-digit" : undefined, hour12: false });
+export const fmtDay = (t) => new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+export const fmtStamp = (t) => (floorDay(t) === floorDay(Date.now()) ? "Today " : fmtDay(t) + " ") + fmtTime(t);
+export const fmtDur = (ms) => { if (ms < 60000) return `${Math.max(1, Math.round(ms / 1000))} s`; const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 
 const pad2 = (n) => String(n).padStart(2, "0");
-const fmtAbs = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-const fmtDate = (t) => fmtAbs(t).slice(0, 10);
-const num = (v, d = 0) => Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-const f3 = (v) => v == null ? "-" : Number(v).toFixed(3);
+export const fmtAbs = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+export const fmtDate = (t) => fmtAbs(t).slice(0, 10);
+export const num = (v, d = 0) => Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+export const f3 = (v) => v == null ? "-" : Number(v).toFixed(3);
 
 /* ── DOM ── */
-const $ = (id) => document.getElementById(id);
-function h(tag, attrs = {}, ...kids) {
+export const $ = (id) => document.getElementById(id);
+export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") el.className = v;
@@ -36,7 +36,7 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 const SVGNS = "http://www.w3.org/2000/svg";
-function s(tag, attrs = {}, ...kids) {
+export function s(tag, attrs = {}, ...kids) {
   const el = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
   for (const kid of kids) if (kid != null) el.append(kid);
@@ -45,7 +45,7 @@ function s(tag, attrs = {}, ...kids) {
 
 
 /* ── charts ── */
-function buildChart(spec) {
+export function buildChart(spec) {
   const kind = spec.kind === "bar" ? "bar" : "line";
   const labels = (Array.isArray(spec.labels) ? spec.labels : []).map(String).slice(0, 60);
   const series = (Array.isArray(spec.series) ? spec.series : []).slice(0, 4).map((x) => ({ name: String(x.name || ""), values: (x.values || []).map((v) => v == null ? null : Number(v)) }));
@@ -102,10 +102,10 @@ function buildChart(spec) {
    Values come from assets/css/tokens.css, which is generated from tokens/tokens.json.
    JavaScript reads them at runtime so the 3D scene and PDF follow the same tokens as the CSS. */
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const tokenNumber = (name, fallback) => { const n = parseFloat(token(name)); return Number.isFinite(n) ? n : fallback; };
-const tokenSeconds = (name, fallback) => { const v = token(name), n = parseFloat(v); return Number.isFinite(n) ? (v.endsWith("ms") ? n / 1000 : n) : fallback; };
+export const tokenNumber = (name, fallback) => { const n = parseFloat(token(name)); return Number.isFinite(n) ? n : fallback; };
+export const tokenSeconds = (name, fallback) => { const v = token(name), n = parseFloat(v); return Number.isFinite(n) ? (v.endsWith("ms") ? n / 1000 : n) : fallback; };
 /** A colour token as [r, g, b] (0-255). The browser resolves aliases, hex and rgba for us. */
-function tokenRgb(name, fallback = [128, 128, 128]) {
+export function tokenRgb(name, fallback = [128, 128, 128]) {
   const probe = document.createElement("span");
   probe.style.color = `var(${name})`;
   probe.style.display = "none";

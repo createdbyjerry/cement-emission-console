@@ -1,18 +1,23 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Design system · Halden Ridge emissions console</title>
-<meta name="description" content="Tokens and components behind the Halden Ridge emissions console prototype.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='3' y='3' width='10' height='10' transform='rotate(45 8 8)' fill='%23f7c948'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Design System | Halden Ridge Emissions Console</title>
+<meta name="description" content="The design tokens and components behind the Halden Ridge Emissions Console, rendered live from tokens/tokens.json.">
+<meta name="theme-color" content="#0a0e11">
+<meta property="og:title" content="Design System | Halden Ridge Emissions Console">
+<meta property="og:description" content="The design tokens and components behind the Halden Ridge Emissions Console, rendered live from tokens/tokens.json.">
+<meta property="og:image" content="https://createdbyjerry.github.io/cement-emission-console/docs/og-image.png">
+<meta property="og:url" content="https://createdbyjerry.github.io/cement-emission-console/design-system/">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/components.css">
-<link rel="stylesheet" href="../assets/css/docs.css">
+<link rel="stylesheet" href="../assets/css/design-system.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;family=Chakra+Petch:wght@500;600;700&amp;display=swap">
 </head>
 <body class="docs">
 <header class="bar">
@@ -90,15 +95,17 @@
       <table class="ds-table" id="typeScale"><thead><tr><th>Token</th><th>Size</th><th>Specimen</th></tr></thead><tbody></tbody></table>
       <h3 class="ds-sub">Weights and tracking</h3>
       <table class="ds-table" id="weights"><thead><tr><th>Token</th><th>Value</th><th>Specimen</th></tr></thead><tbody></tbody></table>
+      <h3 class="ds-sub">Line height</h3>
+      <table class="ds-table" id="lineHeights"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody></tbody></table>
     </section>
 
     <section class="ds-section" id="shape">
       <h2>Shape and frames</h2>
-      <p>Panels get thin borders with yellow corner brackets (<code>.frame</code>). Buttons get a cut corner (<code>--shape-chamfer</code>). Small chips over the 3D view use a left accent rule.</p>
+      <p>Panels get a thin border (<code>.frame</code>). Buttons get a cut corner (<code>--size-chamfer</code>). Small chips over the 3D view use a left accent rule.</p>
       <div class="ds-example">
         <div class="shape-demo frame">.frame</div>
         <button class="btn primary">Cut corner</button>
-        <div class="hud-demo" style="border-left: var(--shape-rule-width) solid var(--color-accent); background: var(--color-surface-overlay-subtle); padding: 0.15rem 0.5rem; font-size: var(--font-size-sm);">Accent rule chip</div>
+        <div class="ds-rule-chip">Accent rule chip</div>
       </div>
       <table class="ds-table" id="shapeTokens"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody></tbody></table>
     </section>
@@ -107,12 +114,15 @@
       <h2>Elevation and layout</h2>
       <p>One elevation level for containers that float over the 3D view (app bar, side panel, line-card dock, the overview's top and bottom bars), a card level for overview cards that float on their own, and a smaller one for chips and stats. Floating surfaces are slightly translucent and blur the plant behind them.</p>
       <div class="ds-example dark ds-elevation">
-        <div class="elev-demo float frame"><code>--elevation-float</code><span>App bar, side panel, dock, overview bars</span></div>
-        <div class="elev-demo dcard frame"><code>--elevation-card</code><span>Overview cards</span></div>
-        <div class="elev-demo raised frame"><code>--elevation-raised</code><span>Floating stats, scanner chip</span></div>
+        <div class="elev-demo float frame"><code>--shadow-float</code><span>App bar, side panel, dock, overview bars</span></div>
+        <div class="elev-demo dcard frame"><code>--shadow-card</code><span>Overview cards</span></div>
+        <div class="elev-demo raised frame"><code>--shadow-raised</code><span>Floating stats, scanner chip</span></div>
         <div class="elev-demo flat frame"><code>none</code><span>Cards inside a container</span></div>
       </div>
       <table class="ds-table" id="elevationTokens"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody></tbody></table>
+      <h3 class="ds-sub">Spacing scale</h3>
+      <p class="ds-usage"><code>--space-N</code> is N hundredths of a rem, so <code>--space-50</code> is 0.5rem. Padding, gaps, margins and small fixed sizes all come from this scale.</p>
+      <table class="ds-table" id="spaceTokens"><thead><tr><th>Token</th><th>Value</th><th>Specimen</th></tr></thead><tbody></tbody></table>
     </section>
 
     <section class="ds-section" id="scene">
@@ -123,8 +133,10 @@
 
     <section class="ds-section" id="tokens">
       <h2>All tokens</h2>
-      <p>The full list, in the order it appears in <code>tokens.json</code>. Edit that file and run <code>npm run tokens</code> to regenerate <code>assets/css/tokens.css</code>.</p>
+      <p>The full list, in the order it appears in <code>tokens/tokens.json</code>, followed by the media overrides. Edit that file and run <code>npm run tokens:build</code> to regenerate <code>assets/css/tokens.css</code>.</p>
       <div class="table-wrap"><table class="ds-table" id="allTokens"><thead><tr><th>CSS variable</th><th>Type</th><th>Value</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+      <h3 class="ds-sub">Media overrides</h3>
+      <div class="table-wrap"><table class="ds-table" id="mediaTokens"><thead><tr><th>Media query</th><th>CSS variable</th><th>Value</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <!-- ── Components ──────────────────────────────────────────────── -->
@@ -132,23 +144,23 @@
       <h2>Floating container</h2>
       <div class="ds-example dark ds-floatstage">
         <div class="ds-floatgrid" aria-hidden="true"></div>
-        <div class="box float frame" style="max-width: 22rem; background: var(--color-surface-float)"><h3>Line-card dock</h3><p class="ds-usage">Sits over the 3D view with a drop shadow and a blurred, translucent fill.</p></div>
+        <div class="box float frame ds-dock-demo"><h3>Line-card dock</h3><p class="ds-usage">Sits over the 3D view with a drop shadow and a blurred, translucent fill.</p></div>
       </div>
-      <p class="ds-usage">Add <code>.float</code> to any container that sits over the full-screen 3D view, usually with <code>.frame</code> for the corner brackets. It sets <code>--color-surface-float</code>, a <code>--effect-blur-float</code> backdrop blur, <code>--shape-float-radius</code> and the <code>--elevation-float</code> shadow. Containers keep <code>--layout-float-gap</code> from the screen edge and from each other. Below the <code>--layout-breakpoint</code> they stop floating and stack.</p>
+      <p class="ds-usage">Add <code>.float</code> to any container that sits over the full-screen 3D view, usually with <code>.frame</code> for the border. It sets <code>--color-surface-float</code>, a <code>--blur-float</code> backdrop blur, <code>--radius-float</code> and the <code>--shadow-float</code> shadow. Containers keep <code>--space-float</code> from the screen edge and from each other. Below the <code>--bp-stack</code> they stop floating and stack.</p>
     </section>
 
     <section class="ds-section" id="app-bar">
       <h2>App bar</h2>
       <div class="ds-example col dark ds-floatstage">
         <div class="ds-floatgrid" aria-hidden="true"></div>
-        <header class="bar float frame" style="height: var(--layout-bar-height); flex-wrap: nowrap">
+        <header class="bar float frame ds-bar-demo">
           <h1>Halden Ridge Cement Works</h1>
           <span class="spacer"></span>
           <span class="clock">14:23:05</span>
           <span class="mode" data-mode="live">Live: Claude</span>
         </header>
       </div>
-      <p class="ds-usage"><code>.bar.float.frame</code>, fixed to the top of the screen at <code>--layout-bar-height</code>, with a diamond-marked title, the <code>.clock</code> and the <code>.mode</code> chip (<code>data-mode="live"</code> turns it yellow). There is no view switcher: the 3D view, the overview and the copilot are all on screen at once.</p>
+      <p class="ds-usage"><code>.bar.float.frame</code>, fixed to the top of the screen at <code>--size-bar</code>, with a diamond-marked title, the <code>.clock</code> and the <code>.mode</code> chip (<code>data-mode="live"</code> turns it yellow). There is no view switcher: the 3D view, the overview and the copilot are all on screen at once.</p>
     </section>
 
     <section class="ds-section" id="overview-column">
@@ -170,7 +182,7 @@
                 <div class="kpis">
                   <div class="kpi dcard frame"><div class="lbl">CO2 released to air</div><div class="val">139,996<small>t</small></div><div class="sub">356.0 t captured</div></div>
                   <div class="kpi dcard frame"><div class="lbl">Permit-limit exceedances</div><div class="val">4</div><div class="sub"><span class="bad">113 min above 112 t/h</span></div></div>
-                  <div class="kpi dcard frame"><div class="lbl">Annual cap used</div><div class="val">72<small>%</small></div><div class="capbar"><i style="width: 72%"></i><em style="left: 76%"></em></div><div class="sub"><span class="good">On track</span></div></div>
+                  <div class="kpi dcard frame"><div class="lbl">Annual cap used</div><div class="val">72<small>%</small></div><div class="capbar"><i data-w="72"></i><em data-x="76"></em></div><div class="sub"><span class="good">On track</span></div></div>
                   <div class="kpi dcard frame"><div class="lbl">Monitoring data</div><div class="val">99.4<small>% min</small></div><div class="sub">4 fence-line air alerts</div></div>
                 </div>
                 <section class="box dcard frame"><h3>Exceedance register (2)</h3>
@@ -180,9 +192,9 @@
                   </div>
                 </section>
                 <section class="box dcard frame"><h3>CO2 by source, before capture</h3>
-                  <div class="splitbar" role="img" aria-label="Calcination 62%, fuel combustion 38%"><span style="width: 62%; background: var(--color-chart-1)"></span><span style="width: 38%; background: var(--color-chart-3)"></span></div>
-                  <div class="srcrow"><span><i style="background: var(--color-chart-1)"></i>Calcination (process)</span><span>86,962 t, 62%</span></div>
-                  <div class="srcrow"><span><i style="background: var(--color-chart-3)"></i>Fuel combustion</span><span>53,390 t, 38%</span></div>
+                  <div class="splitbar" role="img" aria-label="Calcination 62%, fuel combustion 38%"><span class="ds-c1" data-w="62"></span><span class="ds-c3" data-w="38"></span></div>
+                  <div class="srcrow"><span><i class="ds-c1"></i>Calcination (process)</span><span>86,962 t, 62%</span></div>
+                  <div class="srcrow"><span><i class="ds-c3"></i>Fuel combustion</span><span>53,390 t, 38%</span></div>
                 </section>
               </div>
             </div>
@@ -206,14 +218,14 @@
           </div>
         </aside>
       </div>
-      <p class="ds-usage"><code>.dash</code> is an invisible container: no background, border or shadow, so the plant shows through every gap. Inside it, <code>.dash-top</code> (title, collapse button and the reporting-period <code>.seg.seg-fill</code>) and <code>.dash-bottom</code> (exports) are <code>.float.frame</code> bars, and every card between them is a <code>.dcard</code> that floats on its own with <code>--elevation-card</code> over <code>--color-surface-card</code>. The cards scroll inside <code>.dash-scroll</code> and fade out over <code>--layout-dash-fade</code> where they meet a bar, but only on a side with more to scroll to (<code>data-more-above</code>, <code>data-more-below</code>), so the list visibly ends at the top and the bottom. Set <code>data-collapsed="true"</code> to shrink it to a <code>--layout-dash-rail</code> rail, with an alarm <code>.dot</code> when a line is over its limit. In the prototype the choice is remembered between visits and <kbd>[</kbd> toggles it. Scroll the cards and try the toggle above.</p>
+      <p class="ds-usage"><code>.dash</code> is an invisible container: no background, border or shadow, so the plant shows through every gap. Inside it, <code>.dash-top</code> (title, collapse button and the reporting-period <code>.seg.seg-fill</code>) and <code>.dash-bottom</code> (exports) are <code>.float.frame</code> bars, and every card between them is a <code>.dcard</code> that floats on its own with <code>--shadow-card</code> over <code>--color-surface-card</code>. The cards scroll inside <code>.dash-scroll</code> and fade out over <code>--size-dash-fade</code> where they meet a bar, but only on a side with more to scroll to (<code>data-more-above</code>, <code>data-more-below</code>), so the list visibly ends at the top and the bottom. Set <code>data-collapsed="true"</code> to shrink it to a <code>--size-dash-rail</code> rail, with an alarm <code>.dot</code> when a line is over its limit. In the prototype the choice is remembered between visits and <kbd>[</kbd> toggles it. Scroll the cards and try the toggle above.</p>
     </section>
 
     <section class="ds-section" id="side-panel">
       <h2>Side panel</h2>
       <div class="ds-example dark ds-floatstage ds-panels">
         <div class="ds-floatgrid" aria-hidden="true"></div>
-        <aside class="panel float frame" data-collapsed="false" aria-label="Side panel, expanded (example)" style="height: 17rem; --layout-panel-width: 19rem">
+        <aside class="panel float frame ds-panel-narrow" data-collapsed="false" aria-label="Side panel, expanded (example)">
           <div class="panel-head">
             <div class="tabs" role="tablist" aria-label="Tabs (example)"><button role="tab" aria-selected="true">Copilot</button><button role="tab" aria-selected="false">Event log<span class="badge">2</span></button></div>
             <button class="icon-btn ds-toggle" aria-expanded="true" title="Collapse panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg><span class="sr-only">Collapse panel</span></button>
@@ -225,7 +237,7 @@
             <span class="rail-label">Copilot</span>
           </div>
         </aside>
-        <aside class="panel float frame" data-collapsed="true" aria-label="Side panel, collapsed (example)" style="height: 17rem">
+        <aside class="panel float frame" data-collapsed="true" aria-label="Side panel, collapsed (example)">
           <div class="panel-head">
             <div class="tabs" role="tablist" aria-label="Tabs (example)"><button role="tab" aria-selected="true">Copilot</button></div>
             <button class="icon-btn ds-toggle" aria-expanded="false" title="Expand panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg><span class="sr-only">Expand panel</span></button>
@@ -238,7 +250,7 @@
           </div>
         </aside>
       </div>
-      <p class="ds-usage"><code>.panel.float.frame</code> holds the copilot and event log. The <code>.icon-btn</code> in its header collapses it to a <code>--layout-panel-rail</code>-wide rail (set <code>data-collapsed="true"</code>) and expands it back to <code>--layout-panel-width</code>, animating over <code>--motion-panel</code>. The rail keeps one icon per tab, so the operator can jump straight to either, and carries the unseen-event <code>.badge</code>. Keep <code>aria-expanded</code> on the toggle in sync, and make the hidden body <code>inert</code>. In the prototype the choice is remembered between visits and <kbd>\</kbd> toggles the panel. Try the toggles above.</p>
+      <p class="ds-usage"><code>.panel.float.frame</code> holds the copilot and event log. The <code>.icon-btn</code> in its header collapses it to a <code>--size-panel-rail</code>-wide rail (set <code>data-collapsed="true"</code>) and expands it back to <code>--size-panel</code>, animating over <code>--motion-panel</code>. The rail keeps one icon per tab, so the operator can jump straight to either, and carries the unseen-event <code>.badge</code>. Keep <code>aria-expanded</code> on the toggle in sync, and make the hidden body <code>inert</code>. In the prototype the choice is remembered between visits and <kbd>\</kbd> toggles the panel. Try the toggles above.</p>
     </section>
 
     <section class="ds-section" id="buttons">
@@ -247,7 +259,7 @@
         <button class="btn primary">Restart Line 1</button>
         <button class="btn">Shut down…</button>
         <button class="btn danger">Shut down Line 1</button>
-        <button class="btn" disabled style="opacity: 0.45">Disabled</button>
+        <button class="btn" disabled>Disabled</button>
         <button class="sim">Simulate kiln upset</button>
       </div>
       <p class="ds-usage"><code>.btn.primary</code> for the main action, <code>.btn</code> for secondary, <code>.btn.danger</code> only for actions that stop production, and only after a confirmation step. <code>.sim</code> is the demo control that sits over the 3D view.</p>
@@ -255,13 +267,13 @@
 
     <section class="ds-section" id="pills">
       <h2>Status pills</h2>
-      <div class="ds-example">
+      <div class="ds-example ds-pills">
         <span class="pill running">Running</span>
         <span class="pill stopping">Shutting down</span>
         <span class="pill starting">Starting</span>
         <span class="pill stopped">Stopped</span>
-        <span class="pill vent" style="margin-left: 0">CV-1 capturing 30 t/h</span>
-        <span class="pill vent idle" style="margin-left: 0">CV-2 idle</span>
+        <span class="pill vent">CV-1 capturing 30 t/h</span>
+        <span class="pill vent idle">CV-2 idle</span>
       </div>
       <p class="ds-usage">Line status uses <code>.pill.running</code>, <code>.stopping</code>, <code>.starting</code> or <code>.stopped</code>. A capture vent uses <code>.pill.vent</code> while working (solid yellow) and <code>.pill.vent.idle</code> otherwise.</p>
     </section>
@@ -319,7 +331,7 @@
 
     <section class="ds-section" id="tabs">
       <h2>Tabs</h2>
-      <div class="ds-example col" style="padding: 0">
+      <div class="ds-example col flush">
         <div class="tabs" role="tablist" aria-label="Tabs (example)">
           <button role="tab" aria-selected="true">Copilot</button>
           <button role="tab" aria-selected="false">Event log<span class="badge">3</span></button>
@@ -382,8 +394,8 @@
       <div class="ds-example">
         <div class="seg" role="group" aria-label="Reporting period (example)"><button aria-pressed="false">Last 7 days</button><button aria-pressed="true">Last 30 days</button><button aria-pressed="false">Year to date</button></div>
       </div>
-      <div class="ds-example" style="max-width: 24rem">
-        <div class="seg seg-fill" role="group" aria-label="Reporting period, full width (example)" style="width: 100%"><button aria-pressed="true">Last 7 days</button><button aria-pressed="false">Last 30 days</button><button aria-pressed="false">Year to date</button></div>
+      <div class="ds-example ds-narrow">
+        <div class="seg seg-fill" role="group" aria-label="Reporting period, full width (example)"><button aria-pressed="true">Last 7 days</button><button aria-pressed="false">Last 30 days</button><button aria-pressed="false">Year to date</button></div>
       </div>
       <p class="ds-usage"><code>.seg</code> for picking one option from a short set, such as the reporting period. The chosen option has <code>aria-pressed="true"</code>. Add <code>.seg-fill</code> to share the full width equally, as in the overview's top bar.</p>
     </section>
@@ -394,7 +406,7 @@
         <div class="kpis">
           <div class="kpi frame"><div class="lbl">CO2 released to air</div><div class="val">139,996<small>t</small></div><div class="sub">140,352 t from kilns, 356.0 t captured</div></div>
           <div class="kpi frame"><div class="lbl">Permit-limit exceedances</div><div class="val">4</div><div class="sub"><span class="bad">113 min above 112 t/h</span></div></div>
-          <div class="kpi frame"><div class="lbl">Annual cap used</div><div class="val">72<small>%</small></div><div class="capbar"><i style="width: 72%"></i><em style="left: 76%"></em></div><div class="sub">76% of the year gone. <span class="good">On track</span></div></div>
+          <div class="kpi frame"><div class="lbl">Annual cap used</div><div class="val">72<small>%</small></div><div class="capbar"><i data-w="72"></i><em data-x="76"></em></div><div class="sub">76% of the year gone. <span class="good">On track</span></div></div>
         </div>
       </div>
       <p class="ds-usage"><code>.kpi.frame</code> inside a <code>.kpis</code> grid. Use <code>.good</code> or <code>.bad</code> in the sub-line to state the verdict in words, not only colour. <code>.capbar</code> shows usage (<code>&lt;i&gt;</code>) against a marker (<code>&lt;em&gt;</code>), here the share of the year elapsed.</p>
@@ -428,9 +440,9 @@
           </table></div>
         </section>
         <section class="box frame"><h3>CO2 by source, before capture</h3>
-          <div class="splitbar" role="img" aria-label="Calcination 62%, fuel combustion 38%"><span style="width: 62%; background: var(--color-chart-1)"></span><span style="width: 38%; background: var(--color-chart-3)"></span></div>
-          <div class="srcrow"><span><i style="background: var(--color-chart-1)"></i>Calcination (process)</span><span>86,962 t, 62%</span></div>
-          <div class="srcrow"><span><i style="background: var(--color-chart-3)"></i>Fuel combustion</span><span>53,390 t, 38%</span></div>
+          <div class="splitbar" role="img" aria-label="Calcination 62%, fuel combustion 38%"><span class="ds-c1" data-w="62"></span><span class="ds-c3" data-w="38"></span></div>
+          <div class="srcrow"><span><i class="ds-c1"></i>Calcination (process)</span><span>86,962 t, 62%</span></div>
+          <div class="srcrow"><span><i class="ds-c3"></i>Fuel combustion</span><span>53,390 t, 38%</span></div>
         </section>
       </div>
       <p class="ds-usage"><code>table.data</code> inside <code>.table-wrap</code> (scrolls sideways on small screens). Right-align figures with <code>.num</code>; mark values over a limit or target with <code>.over</code>. Where a table has too many columns for a narrow card, as with the exceedance register in the overview column, use the stacked <code>.reg</code> list instead (shown in the overview column example).</p>
@@ -438,7 +450,7 @@
 
     <section class="ds-section" id="composer">
       <h2>Composer</h2>
-      <div class="ds-example col" style="padding: 0">
+      <div class="ds-example col flush">
         <div class="composer ds-composer"><input placeholder="Ask about last night, vents, trends…" aria-label="Ask the copilot (example)"><button class="btn primary">Ask</button></div>
       </div>
       <p class="ds-usage"><code>.composer</code> pinned to the bottom of the side panel. While Claude is answering, the button becomes Stop (<code>.stop</code>).</p>
@@ -446,7 +458,6 @@
   </main>
 </div>
 
-<script src="../assets/js/lib.js"></script>
-<script src="../assets/js/design-system.js"></script>
+<script type="module" src="../assets/js/design-system.js"></script>
 </body>
 </html>

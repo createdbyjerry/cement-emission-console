@@ -1,18 +1,29 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Halden Ridge emissions console</title>
-<meta name="description" content="Prototype operator console for a cement plant: live CO2 emissions in 3D, automated capture vents, an AI copilot and a regulatory overview with report exports.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='3' y='3' width='10' height='10' transform='rotate(45 8 8)' fill='%23f7c948'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Halden Ridge Emissions Console</title>
+<meta name="description" content="Prototype cement plant console: live CO2 emissions, capture vents and an AI copilot, with a token-driven design system.">
+<meta name="theme-color" content="#0a0e11">
+<meta property="og:title" content="Halden Ridge Emissions Console">
+<meta property="og:description" content="Prototype cement plant console: live CO2 emissions, capture vents and an AI copilot, with a token-driven design system.">
+<meta property="og:image" content="https://createdbyjerry.github.io/cement-emission-console/docs/og-image.png">
+<meta property="og:url" content="https://createdbyjerry.github.io/cement-emission-console/">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
-<link rel="stylesheet" href="assets/css/console.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;family=Chakra+Petch:wght@500;600;700&amp;display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <!-- The 3D plant fills the whole screen. Everything else floats above it. -->
@@ -108,20 +119,6 @@
   </div>
 </aside>
 
-<!-- Libraries -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<!-- App: plain scripts that share one global scope, so order matters -->
-<script src="assets/js/lib.js"></script>
-<script src="assets/js/plant.js"></script>
-<script src="assets/js/simulation.js"></script>
-<script src="assets/js/reports.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/copilot.js"></script>
-<script src="assets/js/scene.js"></script>
-<script src="assets/js/overview.js"></script>
-<script src="assets/js/layout.js"></script>
-<script src="assets/js/main.js"></script>
+<script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

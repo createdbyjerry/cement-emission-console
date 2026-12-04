@@ -1,28 +1,30 @@
 /* plant.js
    The plant: constants, the two kiln lines, sensors, and synthetic history (hourly for 30 days, daily back to 1 January). */
 
+import { floorDay, floorHour, gauss, mulberry, round } from "./lib.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    1. PLANT MODEL + CONSTANTS
    Two clinker lines. Each has a kiln, a stack and an automated carbon-capture
    vent. All numbers are synthetic but in realistic ranges for cement.
    ═════════════════════════════════════════════════════════════════════════ */
-const HOUR = 3600e3, DAY = 24 * HOUR;
-const INTENSITY = 0.84;         // t CO2 per t clinker
-const VENT_TRIGGER = 105;       // t/h gross CO2 that opens a vent
-const PERMIT_LIMIT = 112;       // t/h released CO2 per line
-const CAPTURE_FRAC = 0.4, CAPTURE_MAX = 30; // vent captures 40% up to 30 t/h
-const AMBIENT_PPM = 420;
-const SENSOR_ALERT = 520;       // fence-line ppm that raises an air alert
+export const HOUR = 3600e3, DAY = 24 * HOUR;
+export const INTENSITY = 0.84;         // t CO2 per t clinker
+export const VENT_TRIGGER = 105;       // t/h gross CO2 that opens a vent
+export const PERMIT_LIMIT = 112;       // t/h released CO2 per line
+export const CAPTURE_FRAC = 0.4, CAPTURE_MAX = 30; // vent captures 40% up to 30 t/h
+export const AMBIENT_PPM = 420;
+export const SENSOR_ALERT = 520;       // fence-line ppm that raises an air alert
 
-const LINES = [
+export const LINES = [
   { id: "L1", name: "Line 1", vent: "CV-1", base: 118, z: -30, intensityF: 1.0 },
   { id: "L2", name: "Line 2", vent: "CV-2", base: 112, z: 24, intensityF: 1.025 },  // older kiln, slightly less efficient
 ];
-const lineById = (id) => LINES.find((l) => l.id === id);
-const STACK_POS = { L1: { x: -42, z: -42 }, L2: { x: -42, z: 12 } };
-const STACK_H = 62;
+export const lineById = (id) => LINES.find((l) => l.id === id);
+export const STACK_POS = { L1: { x: -42, z: -42 }, L2: { x: -42, z: 12 } };
+export const STACK_H = 62;
 
-const SENSORS = [
+export const SENSORS = [
   ["N1", -80, -82], ["N2", 0, -82], ["N3", 80, -82],
   ["E1", 118, -30], ["E2", 118, 30],
   ["S1", 80, 82], ["S2", 0, 82], ["S3", -80, 82],
@@ -30,28 +32,28 @@ const SENSORS = [
 ].map(([id, x, z]) => ({ id, x, z, ppm: AMBIENT_PPM, lastAlert: 0 }));
 
 /** The most recent completed night shift, 22:00 to 06:00. */
-function lastNightRange(now = Date.now()) {
+export function lastNightRange(now = Date.now()) {
   const end = new Date(now); end.setHours(6, 0, 0, 0);
   if (new Date(now).getHours() < 6) end.setDate(end.getDate() - 1);
   return [end.getTime() - 8 * HOUR, end.getTime()];
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
-   2. SEVEN DAYS OF HISTORY (hourly) + EVENT LOG
+   2. HISTORY (hourly for 30 days, daily back to 1 January) + EVENT LOG
    Includes a scripted story for last night so the copilot has something to
    find: a Line 2 kiln upset, a long vent run, an alarm and a manual shutdown.
    ═════════════════════════════════════════════════════════════════════════ */
-const T0 = Date.now();
-const history = [];   // [{t, L1:{clinker,gross,captured,ventMin,runFrac}, L2:{…}}]
-const events = [];    // [{t, k, line?, text}]
+export const T0 = Date.now();
+export const hourly = [];   // hourly records for the last 30 days: [{t, L1:{clinker,gross,captured,ventMin,runFrac}, L2:{…}}]
+export const events = [];    // [{t, k, line?, text}]
 const addEvent = (t, k, text, line) => { events.push({ t, k, text, line }); };
 
-const archive = [];      // daily records from 1 January up to the hourly history
-const exceedances = [];  // permit-limit exceedance register
-const INTENSITY_TARGET = 0.85;    // site permit target, t CO2 released per t clinker (synthetic)
-const ANNUAL_CAP = 1720000;       // t CO2 released per calendar year (synthetic permit cap)
-const CALCINATION = 0.525;        // t CO2 per t clinker from limestone calcination (process emissions)
-const PERMIT_ID = "HR-ETS-0417";
+export const archive = [];      // daily records from 1 January up to the hourly history
+export const exceedances = [];  // permit-limit exceedance register
+export const INTENSITY_TARGET = 0.85;    // site permit target, t CO2 released per t clinker (synthetic)
+export const ANNUAL_CAP = 1720000;       // t CO2 released per calendar year (synthetic permit cap)
+export const CALCINATION = 0.525;        // t CO2 per t clinker from limestone calcination (process emissions)
+export const PERMIT_ID = "HR-ETS-0417";
 const HIST_DAYS = 30;
 const dayFactor = (t, lineId) => 1 + 0.022 * Math.sin(Math.floor(t / DAY) * 1.7 + (lineId === "L2" ? 1.3 : 0)); // fuel mix varies
 
@@ -130,7 +132,7 @@ const dayFactor = (t, lineId) => 1 + 0.022 * Math.sin(Math.floor(t / DAY) * 1.7 
       const captured = Math.min((gross / Math.max(runFrac, 0.05)) * CAPTURE_FRAC, CAPTURE_MAX) * ventMin / 60;
       rec[L.id] = { clinker, gross, captured, ventMin, runFrac };
     }
-    history.push(rec);
+    hourly.push(rec);
   }
 
   // Daily archive from 1 January, including each line's annual kiln shutdown

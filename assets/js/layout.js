@@ -4,14 +4,18 @@
    cards where they scroll under its top and bottom bars, and tells the 3D camera how much of the canvas the
    floating containers cover so the plant stays centred in the open area between them. */
 
-const layout = (() => {
-  const stacked = matchMedia("(max-width: 860px)");   // = layout.breakpoint token
+import { $ } from "./lib.js";
+import { ui } from "./ui.js";
+import { scene } from "./scene.js";
+
+export const layout = (() => {
+  const stacked = matchMedia("(max-width: 860px)");   // = the bp-stack token
   const store = {
     read: (key) => { try { return localStorage.getItem(key) === "1"; } catch { return false; } },
     write: (key, v) => { try { localStorage.setItem(key, v ? "1" : "0"); } catch { /* storage unavailable: state lasts this visit */ } },
   };
 
-  /* One collapsible column. `bodyAttr` is the attribute on <body> that console.css reads to move the
+  /* One collapsible column. `bodyAttr` is the attribute on <body> that app.css reads to move the
      overlays and the line-card dock along with it. */
   function collapsible({ el, toggle, inner, key, bodyAttr, noun, onExpand }) {
     const c = {

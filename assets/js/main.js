@@ -1,6 +1,15 @@
 /* main.js
    Boot: runs the simulation every second and detects whether Claude is available. */
 
+// Entry point for the prototype. Imports run in dependency order: data first, then the UI that reads it.
+import { $, fmtTime } from "./lib.js";
+import { tick } from "./simulation.js";
+import { ui } from "./ui.js";
+import { copilot, setDemoMode } from "./copilot.js";
+import { scene } from "./scene.js";
+import { overview } from "./overview.js";
+import "./layout.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    9. BOOT
    ═════════════════════════════════════════════════════════════════════════ */

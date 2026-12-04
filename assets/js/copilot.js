@@ -1,12 +1,18 @@
 /* copilot.js
    The copilot. Live mode uses Claude when the page runs as a Claude artifact; everywhere else it uses scripted demo answers. */
 
+import { $, f3, fmtStamp, h } from "./lib.js";
+import { AMBIENT_PPM, ANNUAL_CAP, CAPTURE_MAX, INTENSITY_TARGET, PERMIT_ID, PERMIT_LIMIT, SENSOR_ALERT, VENT_TRIGGER, lineById } from "./plant.js";
+import { live } from "./simulation.js";
+import { PERIODS, complianceSummary, eventLog, liveStatus, productionReport } from "./reports.js";
+import { chatAgent, chatErr, chatSys, chatTool, chatUser, renderChart, renderProposal } from "./ui.js";
+
 /* ═════════════════════════════════════════════════════════════════════════
    6. COPILOT
    Live mode: real Claude with page tools. Claude can read records, draw
    charts and recommend a shutdown. Only the operator can shut anything down.
    ═════════════════════════════════════════════════════════════════════════ */
-const copilot = { sample: null, live: false, turns: [], ctl: null, running: false };
+export const copilot = { sample: null, live: false, turns: [], ctl: null, running: false };
 
 const periodSchema = { type: "string", enum: PERIODS, description: "Named time window. last_night = most recent 22:00 to 06:00 shift." };
 /** Strip page-only fields so tool results stay small. */
@@ -157,7 +163,7 @@ $("ask").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").c
 const SUGGESTIONS = ["How did last night's production go?", "Summarize our permit compliance for the last 30 days", "When did the vents activate in the last 24 hours?", "Show me CO2 intensity over the last week", "Should I shut anything down right now?"];
 $("suggest").append(...SUGGESTIONS.map((q) => h("button", { onclick: () => ask(q) }, q)));
 
-function setDemoMode(msg) {
+export function setDemoMode(msg) {
   copilot.live = false;
   $("mode").dataset.mode = "demo";
   $("mode").textContent = "Demo mode: scripted copilot";
